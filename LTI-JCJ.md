@@ -285,7 +285,7 @@ El software combina tres pilares: (1) **Pipeline Intelligence** impulsada por IA
 
 # Diagrama Lean-canvas.
 
-```
+```mermaid
 graph TB
     subgraph LEAN["LEAN CANVAS - LTI ATS"]
         
@@ -405,7 +405,7 @@ graph TB
 - El pipeline muestra primero a los mejores candidatos para esa vacante.
 - El ATS ha registrado logs de IA (inputs/outputs) para auditoría y mejora de modelos.
 
-```
+```mermaid
 sequenceDiagram
     autonumber
     participant R as Reclutador
@@ -515,7 +515,7 @@ sequenceDiagram
 - El estado del decision gate se actualiza (ej. "Listo para avanzar", "Rechazado", "En conflicto").
 - Reclutador y Hiring Manager comparten contexto completo en un solo lugar (no en cadenas de email).
 - El log de evaluación sirve para auditoría y mejora de modelos IA (aprendizaje con feedback humano).
-```
+```mermaid
 sequenceDiagram
     autonumber
     participant R as Reclutador
@@ -646,7 +646,7 @@ sequenceDiagram
 - Se han enviado notificaciones y recordatorios configurados.
 - El Reclutador tiene visibilidad centralizada de todas las entrevistas programadas en el ATS.
 
-```
+```mermaid
 sequenceDiagram
     autonumber
     participant R as Reclutador
@@ -901,7 +901,7 @@ sequenceDiagram
 | role_in_interview        | VARCHAR(50)  | interviewer, observer, organizer                | Not Null                               |
 | created_at               | TIMESTAMP    | Fecha de creación                               | Not Null, Default now()                |
 
-```
+```mermaid
 erDiagram
     USER {
         UUID user_id PK
@@ -1258,7 +1258,7 @@ Este servicio puede compartir código/base con el Core o ser un microservicio se
 - Guardado de CVs originales y adjuntos con claves del tipo `tenant_id/candidates/{candidate_id}/cv_original.pdf`.
 - Metadatos de archivos (IDs, URLs de acceso temporal) referenciados desde la DB (`candidate.resume_original_file_id`).
 
-```
+```mermaid
 graph TD
 
     %% Clients
@@ -1344,7 +1344,7 @@ Vista de componentes **internos del contenedor AI Worker Service** (diseño de s
 
 - **Data Repository:** Encapsula el acceso a la base de datos transaccional (PostgreSQL) para guardar logs de análisis, scores y estados de procesamiento.
 
-```
+```mermaid
 graph TD
 
     %% Sistemas Externos
