@@ -1,0 +1,53 @@
+graph TD
+
+    %% Sistemas Externos
+    MQ[Message Queue · Event Bus<br/>RabbitMQ · Kafka · NATS]
+    LLM_API[External LLM API<br/>OpenAI · Anthropic]
+    VDB[(Vector Database<br/>Qdrant · Pinecone · Weaviate)]
+    SQL[(PostgreSQL<br/>ATS Core DB)]
+
+    %% Contenedor AI Worker
+    subgraph AIWorker["AI Worker Service · Container"]
+        Consumer[Queue Consumer · Listener]
+        Orch[Orchestrator · Pipeline de IA]
+        Parser[Document Parser]
+        PromptMgr[Prompt Manager]
+        LLMGate[LLM Gateway · Client]
+        VecHandler[Vector Handler]
+        Repo[Data Repository]
+
+        %% Flujos internos
+        Consumer -->|Entrega Job<br/>cv.uploaded · application.created| Orch
+
+        Orch -->|1 · Carga CV y metadatos| Repo
+        Orch -->|2 · Extraer texto de archivo| Parser
+        Parser -->|Texto normalizado<br/>y metadatos| Orch
+
+        Orch -->|3 · Construir contexto<br/>y prompt| PromptMgr
+        PromptMgr -->|Prompt listo| LLMGate
+        LLMGate -->|4 · Llamada a LLM| LLM_API
+        LLM_API -->|Respuesta LLM<br/>resumen · score · explicación| LLMGate
+        LLMGate -->|Respuesta procesada| Orch
+
+        Orch -->|5 · Generar embeddings<br/>CV · JD| VecHandler
+        VecHandler -->|Embeddings<br/>candidatos · jobs| VDB
+
+        Orch -->|6 · Persistir resultados<br/>scores · logs IA| Repo
+        Repo -->|INSERT · UPDATE<br/>AI_ANALYSIS_LOG · APPLICATION · CANDIDATE| SQL
+
+        Orch -->|7 · Emitir evento de salida<br/>ai.analysis.completed| Consumer
+    end
+
+    %% Conexiones Externas
+    MQ -->|Consume mensajes<br/>cv.uploaded · ai.recompute| Consumer
+    Consumer -->|Ack · Nack<br/>según resultado| MQ
+
+    Repo -->|Lectura · escritura<br/>transaccional| SQL
+    VecHandler -->|Upsert · Query<br/>vectores| VDB
+
+    %% Estilos
+    classDef ext fill:#f5f5f5,stroke:#555,stroke-width:1px;
+    classDef internal fill:#e0f7fa,stroke:#00796b,stroke-width:1px;
+
+    class MQ,LLM_API,VDB,SQL ext;
+    class Consumer,Orch,Parser,PromptMgr,LLMGate,VecHandler,Repo internal;
